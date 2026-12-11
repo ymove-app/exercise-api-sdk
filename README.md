@@ -1,6 +1,6 @@
 # ymove-exercise-api
 
-Official SDK for the [YMove Exercise Video API](https://ymove.app/exercise-api) - 2,005+ HD exercise videos, workout generation, program builder, and AI posture analysis.
+Official SDK for the [YMove Exercise Video API](https://ymove.app/exercise-api) - 2,005+ HD exercise videos, workout generation and program builder.
 
 ## Installation
 
@@ -118,25 +118,6 @@ program.weeklySchedule.forEach(day => {
 });
 ```
 
-## Posture Analysis
-
-```typescript
-import { readFileSync } from 'fs';
-
-const imageBase64 = readFileSync('photo.jpg').toString('base64');
-const analysis = await ymove.posture.analyze({
-  images: [{ type: 'base64', data: imageBase64, media_type: 'image/jpeg' }],
-  analysis_type: 'standing',
-});
-
-console.log(analysis.score);    // 0-100
-console.log(analysis.summary);  // "Overall posture shows..."
-analysis.issues.forEach(issue => {
-  console.log(`${issue.area}: ${issue.severity} - ${issue.description}`);
-  console.log('Corrective exercises:', issue.exercises.map(e => e.title));
-});
-```
-
 ## Error Handling
 
 ```typescript
@@ -181,7 +162,6 @@ await client.close();  // shuts down the MCP subprocess
 The MCP server exposes a subset of the API. These SDK methods are **not** available via `McpTransport` - use `HttpTransport` (the default) for these:
 
 - `getUsage`
-- `posture.analyze`
 - `foods.logPhoto`
 - `recipes.mealTypes`, `recipes.diets`
 

@@ -1,7 +1,7 @@
 /**
  * YMove Exercise Video API SDK
  *
- * 2,005+ HD exercise videos, workout generation, program builder, and AI posture analysis.
+ * 2,005+ HD exercise videos, workout generation and program builder.
  * Get your API key at https://ymove.app/exercise-api (free trial).
  *
  * @example
@@ -89,7 +89,7 @@ export interface Exercise {
   exerciseType: string[] | null;
   videoUrl: string | null;
   videoHlsUrl: string | null;
-  /** Same as `thumbnails.default` (600x800, 3:4). Present without video URLs on Scale only. */
+  /** Same as `thumbnails.default` (600x800, 3:4). Also present without video URLs (browse mode), except on exercises past your exercise limit. */
   thumbnailUrl: string | null;
   thumbnails: Thumbnails | null;
   videoDurationSecs: number | null;
@@ -151,21 +151,6 @@ export interface Program {
   split: string;
   weeklySchedule: ProgramDay[];
   notes: string;
-}
-
-export interface PostureIssue {
-  area: string;
-  severity: 'mild' | 'moderate' | 'severe';
-  description: string;
-  exercises: Exercise[];
-}
-
-export interface PostureAnalysis {
-  score: number;
-  issues: PostureIssue[];
-  summary: string;
-  frames_analyzed: number;
-  analysis_type: string;
 }
 
 export interface Usage {
@@ -276,7 +261,12 @@ export type MuscleGroupSlug =
   | 'chest' | 'back' | 'shoulders' | 'biceps' | 'triceps' | 'forearms'
   | 'quads' | 'hamstrings' | 'glutes' | 'calves' | 'core' | 'full_body';
 
-export type EquipmentSlug = 'machine' | 'barbell' | 'dumbbell' | 'kettlebell' | 'bodyweight' | 'cable';
+export type EquipmentSlug =
+  | 'bodyweight' | 'dumbbell' | 'cable' | 'mat' | 'machine' | 'barbell' | 'kettlebell' | 'band' | 'plate'
+  | 'chair' | 'wall' | 'treadmill' | 'smith-machine' | 'box' | 'bosu' | 'foam-roller' | 'rings' | 'bench'
+  | 'stationary-bike' | 'stability-ball' | 'landmine' | 'medicine-ball' | 'pull-up-bar' | 'dip-bar' | 'rowing-machine'
+  | 'suspension-trainer' | 'weighted-vest' | 'mini-band' | 'push-up-handles' | 'battle-rope' | 'air-bike'
+  | 'trap-bar' | 'ab-wheel' | 'block' | 'cone' | 'towel' | 'step';
 
 export type Difficulty = 'beginner' | 'intermediate' | 'advanced';
 
@@ -364,15 +354,6 @@ export interface SearchRecipesParams {
   pageSize?: number;
 }
 
-export interface AnalyzePostureParams {
-  images: Array<{
-    type: 'base64';
-    data: string;
-    media_type?: 'image/jpeg' | 'image/png' | 'image/webp' | 'image/gif';
-  }>;
-  analysis_type?: 'standing' | 'seated' | 'general';
-}
-
 // ── API Response wrappers ──────────────────────────────
 
 interface ListResponse<T> {
@@ -402,7 +383,6 @@ export class YMoveClient {
   public exercises: ExerciseResource;
   public workouts: WorkoutResource;
   public programs: ProgramResource;
-  public posture: PostureResource;
   public foods: FoodResource;
   public recipes: RecipeResource;
 
@@ -417,7 +397,6 @@ export class YMoveClient {
     this.exercises = new ExerciseResource(this);
     this.workouts = new WorkoutResource(this);
     this.programs = new ProgramResource(this);
-    this.posture = new PostureResource(this);
     this.foods = new FoodResource(this);
     this.recipes = new RecipeResource(this);
   }
@@ -506,22 +485,6 @@ class ProgramResource {
   async generate(params?: GenerateProgramParams): Promise<Program> {
     const query = toQuery(params);
     const res = await this.client.request<SingleResponse<Program>>(`/programs/generate${query}`);
-    return res.data;
-  }
-}
-
-class PostureResource {
-  constructor(private client: YMoveClient) {}
-
-  /**
-   * Analyze posture from one or more images using AI.
-   * Returns a posture score, identified issues, and corrective exercises.
-   */
-  async analyze(params: AnalyzePostureParams): Promise<PostureAnalysis> {
-    const res = await this.client.request<SingleResponse<PostureAnalysis>>('/posture/analyze', {
-      method: 'POST',
-      body: JSON.stringify(params),
-    });
     return res.data;
   }
 }

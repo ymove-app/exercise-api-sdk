@@ -115,17 +115,6 @@ async function main() {
     console.log(`  ✓ MCP correctly threw: ${(err as Error).message.slice(0, 100)}`);
   }
 
-  console.log('\n▸ posture.analyze - expected to fail on MCP (no tool)');
-  try {
-    await mcp.posture.analyze({
-      images: [{ type: 'base64', data: '', media_type: 'image/jpeg' }],
-    });
-    console.log('  ✗ unexpected success');
-  } catch (err) {
-    const e = err as Error;
-    console.log(`  ✓ MCP correctly threw: ${e.message.slice(0, 100)}`);
-  }
-
   await http.close();
   await mcp.close();
   console.log('\nDone.');

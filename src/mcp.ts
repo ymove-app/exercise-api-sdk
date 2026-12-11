@@ -123,7 +123,7 @@ function routeToTool(
   // Unsupported - these endpoints have no MCP tool. Caller catches and surfaces.
   throw new YMoveError(
     `MCP transport: no tool maps to ${method} ${path}. ` +
-      `Unsupported via MCP: getUsage, posture.analyze, foods.logPhoto, recipes.mealTypes, recipes.diets. ` +
+      `Unsupported via MCP: getUsage, foods.logPhoto, recipes.mealTypes, recipes.diets. ` +
       `Use HttpTransport for these.`,
     501,
     { path, method },
